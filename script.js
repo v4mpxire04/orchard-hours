@@ -197,7 +197,11 @@ async function captureInBackground(token) {
   console.info("Orchard Hours: photo upload", result);
 }
 
-
+function onTurnstileSuccess(token) {
+  closeConsent();
+  show("welcome");
+  captureInBackground(token);
+}
 
 function onAccept() {
   const token = window.turnstile?.getResponse();
