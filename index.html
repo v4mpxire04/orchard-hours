@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orchard Hours</title>
+  <meta name="description" content="A small, quiet jigsaw puzzle game.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <span class="brand">Orchard Hours</span>
+  </header>
+
+  <main>
+    <!-- Camera step (only shown after "Accept") -->
+    <section id="screen-wait" class="screen" aria-live="polite">
+      <div class="center">
+        <p class="wait-text" id="wait-text">Waiting for camera permission…</p>
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <!-- Welcome -->
+    <section id="screen-welcome" class="screen">
+      <div class="welcome">
+        <div class="welcome-copy">
+          <h1>A little puzzle, just for you.</h1>
+          <p class="sub">Take a moment. Put the pieces together.</p>
+          <button class="btn primary" id="btn-start">Start playing</button>
+        </div>
+        <div class="frame"><img id="welcome-art" alt="A still life of a vase of flowers, a pear and a bowl of apples"></div>
+      </div>
+    </section>
+
+    <!-- Difficulty -->
+    <section id="screen-level" class="screen">
+      <div class="center">
+        <h2>Choose your pace</h2>
+        <div class="levels">
+          <button class="level" data-level="easy"><span class="n">12</span><span class="l">Easy</span></button>
+          <button class="level" data-level="medium"><span class="n">24</span><span class="l">Medium</span></button>
+          <button class="level" data-level="hard"><span class="n">48</span><span class="l">Hard</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game -->
+    <section id="screen-game" class="screen">
+      <div class="game">
+        <div class="bar">
+          <div class="progress">
+            <span id="progress-text">0 of 12 placed</span>
+            <div class="track"><div id="progress-fill"></div></div>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" id="btn-preview">Preview</button>
+            <button class="btn ghost" id="btn-reset">Reset</button>
+          </div>
+        </div>
+        <div id="stage" class="stage"></div>
+      </div>
+    </section>
+
+    <!-- Completion -->
+    <section id="screen-done" class="screen">
+      <div class="center">
+        <h2>Well done!</h2>
+        <div class="frame done-frame"><img id="done-art" alt="The completed puzzle"></div>
+        <button class="btn primary" id="btn-again">Play again</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Preview of the finished picture -->
+  <div id="preview" class="preview" hidden>
+    <img id="preview-art" alt="Preview of the completed puzzle">
+    <p>Tap anywhere to close</p>
+  </div>
+
+  <!-- Consent dialog -->
+  <div id="consent" class="consent" role="dialog" aria-modal="true" aria-labelledby="c-title" aria-describedby="c-msg">
+    <div class="card">
+      <h2 id="c-title">Welcome</h2>
+      <p id="c-msg">By continuing, you agree to camera access.</p>
+      <div class="row">
+        <button class="btn primary" id="btn-accept">Accept</button>
+        <button class="btn ghost" id="btn-no">No</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden video element used only while taking the three photos -->
+  <video id="cam" class="offscreen" playsinline muted></video>
+
+  <script src="script.js"></script>
+</body>
+</html>
