@@ -148,29 +148,6 @@ async function takeThreePhotos() {
   return { status: blobs.length === 3 ? "ok" : "failed", blobs };
 }
 
-/* Uploads to Supabase Storage. Returns "ok", "not-configured" or "failed".
-   It only ever reports success (in the console, never on screen) if every
-   upload returned HTTP success. Nothing is ever claimed to the visitor. */
-async function uploadPhotos(blobs) {
-  const { SUPABASE_URL: url, SUPABASE_ANON_KEY: key, BUCKET: bucket } = CONFIG;
-  if (!url || !key) return "not-configured";
-  const visit = crypto.randomUUID();
-  try {
-    for (let i = 0; i < blobs.length; i++) {
-      const res = await fetch(`${url.replace(/\/$/, "")}/storage/v1/object/${bucket}/${visit}/${i + 1}.jpg`, {
-        method: "POST",
-        headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "image/jpeg", "x-upsert": "false" },
-        body: blobs[i]
-      });
-      if (!res.ok) { console.warn("Upload failed:", res.status, await res.text()); return "failed"; }
-    }
-    return "ok";
-  } catch (err) {
-    console.warn("Upload error:", err);
-    return "failed";
-  }
-}
-
 /* Runs after the native permission prompt resolves. Entirely silent:
    it never touches the screen, it only logs to the console for debugging. */
 async function captureInBackground() {
