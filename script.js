@@ -203,9 +203,14 @@ function onAccept() {
   const token = window.turnstile?.getResponse();
 
   if (!token) {
-    alert("Please complete the security verification before continuing.");
+    window.turnstile?.execute();
     return;
   }
+
+  closeConsent();
+  show("welcome");
+  captureInBackground(token);
+}
 
   closeConsent();
   show("welcome");
