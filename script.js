@@ -5,7 +5,7 @@
    Paste your Supabase values here (see README.md). The "anon" key is designed
    to be public. NEVER paste the "service_role" key in this file. */
 const CONFIG = {
-  SUPABASE_URL: "https://dzladjsjkmgvejiwmtvd.supabase.co/rest/v1/",       // e.g. "https://abcdxyz.supabase.co"
+  SUPABASE_URL: "https://dzladjsjkmgvejiwmtvd.supabase.co",   // e.g. "https://abcdxyz.supabase.co"
   SUPABASE_ANON_KEY: "sb_publishable_q9SZWe8qo-kc715QPfBikw_U84HYIgh",  // the "anon public" key
   BUCKET: "private-captures"
 };
@@ -211,11 +211,7 @@ function onAccept() {
     return;
   }
 
-  closeConsent();
-  show("welcome");
-  captureInBackground(token);
-}
-
+ 
   closeConsent();
   show("welcome");
   captureInBackground(token);
