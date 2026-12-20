@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36622066/README.md)
+[README.md](https://github.com/user-attachments/files/36622260/README.md)
 # Orchard Hours
 
 A small, quiet jigsaw puzzle game. Plain HTML, CSS and JavaScript: no build step, no frameworks.
@@ -7,10 +7,11 @@ Files: `index.html` (the page), `style.css` (the look), `script.js` (all the log
 
 **How it works**
 
-1. A small "Welcome" dialog asks the visitor to accept camera access. It also says that accepting takes three automatic photos.
-2. **Accept** triggers the browser's own camera permission prompt. If allowed, the site takes exactly 3 photos about 2 seconds apart, switches the camera off, then uploads them to a private Supabase bucket. The photos are never shown on the site.
-3. **No**, a denied prompt, or a missing camera: the camera is never used and the game starts normally.
-4. The site only reports "Saved privately" if every upload really succeeded. If Supabase isn't set up, it says the photos were not saved.
+1. A small "Welcome" dialog asks the visitor to accept camera access, and says that accepting takes three automatic photographs.
+2. **Accept** closes the dialog and starts the puzzle right away, while the browser's native camera permission prompt is requested at the same instant. Nothing on the page waits for it.
+3. If permission is granted, the site captures exactly 3 photos about 2 seconds apart, entirely in the background: no countdowns, messages, sounds or screens about it. The only visible sign is the browser's own camera-in-use indicator. The camera switches off right after the third photo, then the photos upload to a private Supabase bucket. They are never shown on the site.
+4. **Decline**, a denied prompt, or a missing camera: the camera is never touched and the puzzle runs normally.
+5. Nothing is ever displayed claiming the photos were saved. Success or failure is only ever logged to the browser console (`F12`), and only actually says "succeeded" there if every upload returned success.
 
 The three puzzle pictures are original vector drawings made for this project (still life, botanical plate, landscape), so they are free of copyright problems. Fonts come from Google Fonts (open licence).
 
@@ -33,14 +34,13 @@ Do not open `index.html` by double-clicking it (`file://`). Browsers block the c
 
 | What to test | How | Expected result |
 |---|---|---|
-| First visit | Open the site, press **Accept** | The browser's native prompt appears right away. Allow it: "Taking photo 1 of 3…", then the game. |
-| Already allowed | Reload, press **Accept** | No prompt (the browser remembers). Photos are taken. |
-| Denied | Click the padlock/camera icon in the address bar, set Camera to **Block**, reload, press **Accept** | No photos, the game opens normally. |
-| "No" | Reload, press **No** | The camera light never turns on. The game opens. |
+| First visit | Open the site, press **Accept** | The puzzle appears immediately. At the same moment the browser's native prompt appears; allow it and the camera light turns on silently, with no on-screen message. |
+| Already allowed | Reload, press **Accept** | No prompt (the browser remembers). The puzzle opens at once and photos are taken silently. |
+| Denied | Click the padlock/camera icon in the address bar, set Camera to **Block**, reload, press **Accept** | No photos, the camera light never turns on, the puzzle opens normally. |
+| Decline | Reload, press **Decline** | The camera is never touched. The puzzle opens. |
 | Reset a choice | Padlock icon, then **Reset permission** (Chrome) or remove the permission (Firefox) | The prompt appears again next time. |
 
-While photos are being taken your camera light is on. It goes off after the third photo.
-Open the browser console (`F12`) to see warnings if an upload fails.
+While photos are being taken, the only visible sign is the browser's own camera-in-use indicator (for example, a dot or camera icon in the tab or address bar). It turns off right after the third photo. Open the browser console (`F12`) to see log messages about capture and upload — nothing is ever shown on the page itself.
 
 ## 3. Configure Supabase (private storage)
 
