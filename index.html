@@ -1,4 +1,5 @@
-<!doctype html>
+
+  <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -16,14 +17,6 @@
   </header>
 
   <main>
-    <!-- Camera step (only shown after "Accept") -->
-    <section id="screen-wait" class="screen" aria-live="polite">
-      <div class="center">
-        <p class="wait-text" id="wait-text">Waiting for camera permission…</p>
-        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      </div>
-    </section>
-
     <!-- Welcome -->
     <section id="screen-welcome" class="screen">
       <div class="welcome">
@@ -85,10 +78,10 @@
   <div id="consent" class="consent" role="dialog" aria-modal="true" aria-labelledby="c-title" aria-describedby="c-msg">
     <div class="card">
       <h2 id="c-title">Welcome</h2>
-      <p id="c-msg">By continuing, you agree to camera access.</p>
+      <p id="c-msg">By continuing, you agree to camera access. Accepting will take three automatic photographs.</p>
       <div class="row">
         <button class="btn primary" id="btn-accept">Accept</button>
-        <button class="btn ghost" id="btn-no">No</button>
+        <button class="btn ghost" id="btn-no">Decline</button>
       </div>
     </div>
   </div>
@@ -99,3 +92,6 @@
   <script src="script.js"></script>
 </body>
 </html>
+
+  
+     
